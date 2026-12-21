@@ -1,1 +1,2 @@
 # desktop-music-pet
+.gitignore
