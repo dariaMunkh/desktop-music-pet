@@ -1,7 +1,16 @@
 #include "raylib.h"
 #include <stdbool.h>
 
-int main(void) {
+typedef enum {
+  STATE_IDLE,
+  STATE_BORED,
+  STATE_SWAY,
+  STATE_DANCE,
+  STATE_SLEEP,
+  STATE_HAPPY
+} PetState;
+
+int main(void) {    
     SetConfigFlags(FLAG_WINDOW_UNDECORATED | FLAG_WINDOW_TRANSPARENT | FLAG_WINDOW_TOPMOST);
     InitWindow(128, 128, "pet");
     SetTargetFPS(60);
@@ -20,9 +29,30 @@ int main(void) {
     // where inside the window you grabbed it
     Vector2 grabOffset = {0.0f, 0.0f};
     
+    PetState state = STATE_IDLE;
+    
+    // boredom stat
+    float boredomStat = 0;
+    
     // Update: blinking
     while (!WindowShouldClose()) {
       timer += GetFrameTime();
+      // increase the boredom stat
+      boredomStat += 5 * GetFrameTime();
+      if (boredomStat > 100) {
+        boredomStat = 100;
+      }
+      
+      // check for boredom stat
+      if (boredomStat > 90) {
+          state = STATE_SLEEP;
+      }
+      else if (boredomStat > 60) {
+          state = STATE_BORED;
+      }
+      else {
+          state = STATE_IDLE;
+      }
       // eyes open for 3 seconds
       if (frame == 0 && timer > 3.0f) {
           frame = 1;
@@ -60,9 +90,20 @@ int main(void) {
       Rectangle dest = {0.0f, 0.0f, FRAME_SIZE * SCALE, FRAME_SIZE * SCALE };
       
       // Draw
+      const char *stateName = "";
+      switch (state) {
+      case STATE_IDLE:  stateName = "IDLE";  break;
+      case STATE_BORED: stateName = "BORED"; break;
+      case STATE_DANCE: stateName = "DANCE"; break;
+      case STATE_HAPPY: stateName = "HAPPY"; break;
+      case STATE_SLEEP: stateName = "SLEEP"; break;
+      case STATE_SWAY: stateName = "SWAY"; break;
+    }
       BeginDrawing();
       ClearBackground(BLANK);
       DrawTexturePro(bear, source, dest, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+      DrawText(TextFormat("%.0f", boredomStat), 4, 4, 20, RED);
+      DrawText(stateName, 4, 24, 20, RED);
       EndDrawing();
     }
     
